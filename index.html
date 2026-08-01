@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Happy Girlfriends Day ❤</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   0. TOKENS — palette, type, timing
+   ============================================================ */
+:root{
+  --blush:        #f6d9de;
+  --rose-gold:    #cf9a86;
+  --champagne:    #f3e4c8;
+  --lavender:     #d9c8ec;
+  --cream:        #fbf4ee;
+  --warm-white:   #fffaf6;
+  --plum:         #4a2c3d;
+  --plum-soft:    #7a5468;
+  --gold-line:    #d8b48a;
+  --glass:        rgba(255,255,255,0.38);
+  --glass-border: rgba(255,255,255,0.55);
+
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body:    'Poppins', sans-serif;
+
+  --ease-lux: cubic-bezier(.22,.61,.36,1);
+  --dur-slide: 1100ms;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html,body{
+  height:100%;
+  width:100%;
+  overflow-x:hidden;
+  overflow-y:auto;
+  background: var(--cream);
+  font-family: var(--font-body);
+  color: var(--plum);
+  -webkit-font-smoothing:antialiased;
+}
+
+::selection{ background: var(--rose-gold); color:#fff; }
+
+/* hide native cursor on capable devices, we draw our own */
+@media (hover:hover) and (pointer:fine){
+  html, body, a, button{ cursor:none; }
+}
+
+img{ -webkit-user-drag:none; user-select:none; }
+
+/* ============================================================
+   1. AMBIENT BACKGROUND — gradient wash + blurred orbs + particles
+   ============================================================ */
+.bg-scene{
+  position:fixed; inset:0; z-index:0; overflow:hidden;
+  background: linear-gradient(160deg, var(--cream) 0%, var(--blush) 38%, var(--lavender) 72%, var(--champagne) 100%);
+  background-size: 240% 240%;
+  animation: bgDrift 26s ease-in-out infinite alternate;
+}
+@keyframes bgDrift{
+  0%   { background-position: 0% 20%; }
+  100% { background-position: 100% 80%; }
+}
+
+.orb{
+  position:absolute; border-radius:50%;
+  filter: blur(60px);
+  opacity:0.55;
+  mix-blend-mode: multiply;
+  animation: orbFloat 18s ease-in-out infinite;
+}
+.orb1{ width:420px; height:420px; top:-8%; left:-6%; background:var(--rose-gold); animation-duration:22s; }
+.orb2{ width:520px; height:520px; bottom:-14%; right:-10%; background:var(--lavender); animation-duration:26s; animation-delay:-6s;}
+.orb3{ width:300px; height:300px; top:40%; left:60%; background:var(--champagne); animation-duration:19s; animation-delay:-3s;}
+@keyframes orbFloat{
+  0%,100%{ transform:translate(0,0) scale(1); }
+  50%{ transform:translate(4%,6%) scale(1.08); }
+}
+
+.particle-layer{ position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+.particle{
+  position:absolute; bottom:-5%;
+  color: var(--rose-gold);
+  opacity:0;
+  will-change: transform, opacity;
+  animation-name: floatUp;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes floatUp{
+  0%   { transform: translateY(0) translateX(0) rotate(0deg) scale(0.6); opacity:0; }
+  10%  { opacity:.85; }
+  50%  { transform: translateY(-52vh) translateX(var(--drift,20px)) rotate(180deg) scale(1); }
+  90%  { opacity:.6; }
+  100% { transform: translateY(-105vh) translateX(calc(var(--drift,20px) * -1)) rotate(360deg) scale(.5); opacity:0; }
+}
+
+/* ============================================================
+   2. LOADING SCREEN
+   ============================================================ */
+#loader{
+  position:fixed; inset:0; z-index:100;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:22px;
+  background: linear-gradient(160deg, var(--cream), var(--blush) 60%, var(--lavender));
+  transition: opacity 1000ms var(--ease-lux), visibility 1000ms var(--ease-lux);
+}
+#loader.done{ opacity:0; visibility:hidden; pointer-events:none; }
+
+.loader-heart{ width:64px; height:64px; position:relative; }
+.loader-heart svg{ width:100%; height:100%; filter: drop-shadow(0 0 18px rgba(207,154,134,.65)); animation: heartbeat 1.15s ease-in-out infinite; }
+@keyframes heartbeat{
+  0%,100%{ transform:scale(1); }
+  20%{ transform:scale(1.18); }
+  35%{ transform:scale(0.96); }
+  50%{ transform:scale(1.12); }
+  65%{ transform:scale(1); }
+}
+.loader-text{
+  font-family:var(--font-display); font-style:italic; font-weight:500;
+  font-size:1.35rem; letter-spacing:.04em; color:var(--plum-soft);
+  opacity:.9;
+}
+.loader-text .dots span{ animation: dotFade 1.4s infinite; opacity:0; }
+.loader-text .dots span:nth-child(2){ animation-delay:.2s; }
+.loader-text .dots span:nth-child(3){ animation-delay:.4s; }
+@keyframes dotFade{ 0%,100%{opacity:0;} 50%{opacity:1;} }
+
+.loader-sparks{ position:absolute; inset:0; overflow:hidden; }
+
+/* ============================================================
+   3. CUSTOM CURSOR
+   ============================================================ */
+.cursor-dot, .cursor-ring{
+  position:fixed; top:0; left:0; pointer-events:none; z-index:9999;
+  border-radius:50%; transform:translate(-50%,-50%);
+}
+.cursor-dot{
+  width:7px; height:7px; background:var(--rose-gold);
+  box-shadow:0 0 10px rgba(207,154,134,.9);
+}
+.cursor-ring{
+  width:34px; height:34px; border:1px solid rgba(207,154,134,.55);
+  transition: width 220ms ease, height 220ms ease, border-color 220ms ease, opacity 220ms ease;
+  backdrop-filter: blur(1px);
+}
+.cursor-ring.hovering{ width:52px; height:52px; border-color: rgba(122,84,104,.75); }
+@media (hover:none), (pointer:coarse){
+  .cursor-dot, .cursor-ring{ display:none; }
+}
+
+/* ============================================================
+   4. LAYOUT — slides
+   ============================================================ */
+.slides-viewport{
+  position:relative; z-index:2; height:100vh; width:100vw; overflow-y:auto; overflow-x:hidden;
+}
+
+.slide{
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  padding: 6vh 5vw;
+  opacity:0; visibility:hidden;
+  filter: blur(14px);
+  transform: scale(1.04);
+  transition: opacity var(--dur-slide) var(--ease-lux),
+              filter var(--dur-slide) var(--ease-lux),
+              transform var(--dur-slide) var(--ease-lux);
+  pointer-events:none;
+  overflow-y:auto;
+  min-height:100vh;
+}
+.slide.active{
+  opacity:1; visibility:visible; filter:blur(0); transform:scale(1);
+  pointer-events:auto;
+}
+.slide.exit-left{ transform: scale(.96) translateX(-3%); filter: blur(10px); }
+.slide.exit-right{ transform: scale(.96) translateX(3%); filter: blur(10px); }
+
+.slide-inner{
+  width:min(1180px, 100%);
+  max-height:88vh;
+  display:grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap:clamp(24px,5vw,64px);
+  align-items:center;
+}
+.slide.reverse .slide-inner{ direction: rtl; }
+.slide.reverse .slide-inner > *{ direction: ltr; }
+
+/* --- text card --- */
+.text-card{
+  background: var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-radius:28px;
+  padding:clamp(28px,4vw,52px);
+  box-shadow: 0 20px 60px -20px rgba(122,84,104,.35), inset 0 1px 0 rgba(255,255,255,.6);
+  position:relative;
+  max-height:80vh;
+  overflow-y:auto;
+}
+.eyebrow{
+  font-family:var(--font-body); font-size:.72rem; letter-spacing:.32em; text-transform:uppercase;
+  color:var(--rose-gold); font-weight:600; display:flex; align-items:center; gap:10px; margin-bottom:14px;
+}
+.eyebrow::before{ content:''; width:26px; height:1px; background:var(--rose-gold); display:inline-block; }
+
+.slide-heading{
+  font-family:var(--font-display); font-weight:600; font-style:italic;
+  font-size:clamp(2.1rem, 4.4vw, 3.6rem);
+  line-height:1.08; color:var(--plum); margin-bottom:18px;
+  letter-spacing:.01em;
+}
+.slide-heading .accent{ color:var(--rose-gold); }
+
+.slide-copy p{
+  font-size:clamp(.95rem, 1.15vw, 1.08rem);
+  line-height:1.85; color:var(--plum-soft); margin-bottom:14px; font-weight:300;
+}
+.slide-copy p:last-child{ margin-bottom:0; }
+
+/* --- image gallery --- */
+.gallery{
+  display:flex; flex-direction:column; gap:clamp(16px,2.4vw,26px);
+  position:relative;
+}
+.frame{
+  position:relative; border-radius:22px; overflow:hidden;
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow: 0 24px 50px -18px rgba(122,84,104,.4), 0 0 0 6px rgba(255,255,255,.25);
+  animation: gentleFloat 6.5s ease-in-out infinite;
+  cursor:none;
+}
+.frame:nth-child(2){ animation-delay:-3.2s; align-self:flex-end; width:88%; }
+@keyframes gentleFloat{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-10px); }
+}
+.frame img{
+  display:block; width:100%; height:100%; object-fit:cover; aspect-ratio:4/5;
+  transition: transform 900ms var(--ease-lux), filter 900ms ease;
+}
+.frame:hover img{ transform:scale(1.08); }
+.frame::after{
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  background: linear-gradient(150deg, rgba(255,255,255,.28), rgba(255,255,255,0) 40%);
+  pointer-events:none;
+}
+.frame .glow{
+  position:absolute; inset:-2px; border-radius:inherit; z-index:-1;
+  background: linear-gradient(135deg, var(--rose-gold), var(--lavender));
+  filter: blur(18px); opacity:.55;
+}
+
+/* ============================================================
+   5. NAVIGATION
+   ============================================================ */
+.nav-controls{
+  position:fixed; left:0; right:0; bottom:28px; z-index:5;
+  display:flex; align-items:center; justify-content:center; gap:22px;
+  pointer-events:none;
+}
+.nav-btn{
+  pointer-events:auto;
+  font-family:var(--font-body); font-size:.82rem; letter-spacing:.08em; font-weight:500;
+  color:var(--warm-white); background: linear-gradient(135deg, var(--rose-gold), var(--plum-soft));
+  border:none; border-radius:999px; padding:13px 28px;
+  display:flex; align-items:center; gap:8px;
+  box-shadow: 0 12px 28px -10px rgba(122,84,104,.55);
+  transition: transform 300ms var(--ease-lux), box-shadow 300ms ease, opacity 300ms ease;
+  position:relative; overflow:hidden;
+}
+.nav-btn:hover{ transform:translateY(-3px); box-shadow:0 18px 34px -10px rgba(122,84,104,.65); }
+.nav-btn:active{ transform:translateY(0px) scale(.97); }
+.nav-btn[disabled]{ opacity:0; pointer-events:none; }
+.nav-btn .ripple{
+  position:absolute; border-radius:50%; background:rgba(255,255,255,.5);
+  transform:scale(0); animation: rippleAnim 650ms ease-out forwards;
+}
+@keyframes rippleAnim{ to{ transform:scale(3); opacity:0; } }
+
+.dots{ pointer-events:auto; display:flex; gap:10px; }
+.dot{
+  width:8px; height:8px; border-radius:50%; background:rgba(74,44,61,.25);
+  transition: all 400ms var(--ease-lux); cursor:none;
+}
+.dot.active{ width:26px; background:var(--rose-gold); }
+
+/* ============================================================
+   6. LIGHTBOX
+   ============================================================ */
+.lightbox{
+  position:fixed; inset:0; z-index:200;
+  display:flex; align-items:center; justify-content:center;
+  background: rgba(74,44,61,.55); backdrop-filter: blur(10px);
+  opacity:0; visibility:hidden; transition: opacity 400ms var(--ease-lux), visibility 400ms;
+}
+.lightbox.open{ opacity:1; visibility:visible; }
+.lightbox img{
+  max-width:min(88vw,720px); max-height:82vh; border-radius:18px;
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.5);
+  transform: scale(.92); transition: transform 420ms var(--ease-lux);
+  border:4px solid rgba(255,255,255,.85);
+}
+.lightbox.open img{ transform:scale(1); }
+.lightbox-close{
+  position:absolute; top:26px; right:32px; width:42px; height:42px; border-radius:50%;
+  background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.5); color:#fff;
+  font-size:1.2rem; display:flex; align-items:center; justify-content:center;
+}
+
+/* ============================================================
+   7. MUSIC PLAYER
+   ============================================================ */
+.music-player{
+  position:fixed; top:26px; right:26px; z-index:50;
+  display:flex; align-items:center; gap:12px;
+  background: var(--glass); border:1px solid var(--glass-border);
+  backdrop-filter: blur(16px) saturate(150%);
+  border-radius:999px; padding:10px 18px 10px 10px;
+  box-shadow: 0 14px 34px -14px rgba(122,84,104,.4);
+}
+.mp-toggle{
+  width:38px; height:38px; border-radius:50%; border:none; flex-shrink:0;
+  background: linear-gradient(135deg, var(--rose-gold), var(--plum-soft));
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 6px 16px -6px rgba(122,84,104,.6);
+}
+.mp-toggle svg{ width:14px; height:14px; }
+.mp-progress{
+  width:110px; height:3px; background:rgba(74,44,61,.18); border-radius:3px; position:relative; overflow:hidden;
+}
+.mp-progress-fill{ position:absolute; inset:0 auto 0 0; width:0%; background:var(--rose-gold); border-radius:3px; }
+.mp-label{ font-size:.66rem; letter-spacing:.06em; color:var(--plum-soft); white-space:nowrap; }
+.mp-vol{ width:52px; accent-color: var(--rose-gold); }
+@media (max-width: 720px){
+  .mp-progress, .mp-vol, .mp-label{ display:none; }
+  .music-player{ padding:8px; }
+}
+
+/* ============================================================
+   8. SECRET SURPRISE — button, modal, letter
+   ============================================================ */
+.secret-wrap{ margin-top:26px; }
+.secret-btn{
+  font-family:var(--font-body); font-size:.8rem; letter-spacing:.1em; font-weight:500;
+  color:var(--plum); background:transparent; border:1px solid var(--rose-gold); border-radius:999px;
+  padding:12px 24px; display:inline-flex; align-items:center; gap:10px;
+  transition: all 320ms var(--ease-lux);
+}
+.secret-btn:hover{ background:var(--rose-gold); color:#fff; box-shadow:0 12px 26px -10px rgba(207,154,134,.7); }
+
+.modal-overlay{
+  position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center;
+  background:rgba(74,44,61,.5); backdrop-filter:blur(12px);
+  opacity:0; visibility:hidden; transition:opacity 400ms var(--ease-lux), visibility 400ms;
+}
+.modal-overlay.open{ opacity:1; visibility:visible; }
+.modal-card{
+  width:min(90vw,380px); background:rgba(255,250,246,.85); border:1px solid var(--glass-border);
+  backdrop-filter:blur(20px); border-radius:24px; padding:36px 30px; text-align:center;
+  box-shadow:0 30px 70px -20px rgba(122,84,104,.5);
+  transform:translateY(14px) scale(.96); transition: transform 420ms var(--ease-lux);
+}
+.modal-overlay.open .modal-card{ transform:translateY(0) scale(1); }
+.modal-card.shake{ animation: shake 480ms ease; }
+@keyframes shake{
+  0%,100%{ transform:translateX(0); }
+  20%{ transform:translateX(-10px); }
+  40%{ transform:translateX(9px); }
+  60%{ transform:translateX(-6px); }
+  80%{ transform:translateX(4px); }
+}
+.modal-card h3{ font-family:var(--font-display); font-style:italic; font-size:1.6rem; color:var(--plum); margin-bottom:8px; }
+.modal-card p.hint{ font-size:.78rem; color:var(--plum-soft); margin-bottom:20px; }
+.modal-card input{
+  width:100%; padding:13px 16px; border-radius:12px; border:1px solid rgba(74,44,61,.2);
+  background:rgba(255,255,255,.6); font-family:var(--font-body); font-size:.9rem; text-align:center;
+  letter-spacing:.08em; margin-bottom:14px; color:var(--plum);
+}
+.modal-card input:focus{ outline:2px solid var(--rose-gold); outline-offset:2px; }
+.modal-error{ font-size:.78rem; color:#b3455e; min-height:18px; margin-bottom:8px; }
+.modal-actions{ display:flex; gap:10px; }
+.btn-primary, .btn-ghost{
+  flex:1; padding:11px 0; border-radius:999px; font-size:.8rem; font-weight:500; letter-spacing:.04em; border:none;
+}
+.btn-primary{ background:linear-gradient(135deg, var(--rose-gold), var(--plum-soft)); color:#fff; }
+.btn-ghost{ background:transparent; border:1px solid rgba(74,44,61,.25); color:var(--plum-soft); }
+
+.letter-overlay{
+  position:fixed; inset:0; z-index:400;
+  display:flex; align-items:center; justify-content:center; padding:5vh 5vw;
+  background: radial-gradient(circle at 50% 30%, rgba(255,250,246,.97), rgba(246,217,222,.97) 60%, rgba(217,200,236,.97));
+  opacity:0; visibility:hidden; transition: opacity 900ms var(--ease-lux), visibility 900ms;
+}
+.letter-overlay.open{ opacity:1; visibility:visible; }
+.letter-card{
+  max-width:620px; max-height:86vh; overflow-y:auto;
+  background: rgba(255,255,255,.5); border:1px solid var(--glass-border);
+  backdrop-filter:blur(14px); border-radius:28px; padding:clamp(28px,5vw,56px);
+  text-align:center; box-shadow:0 30px 80px -20px rgba(122,84,104,.4);
+  transform: scale(.9); transition: transform 800ms var(--ease-lux) 150ms;
+}
+.letter-overlay.open .letter-card{ transform:scale(1); }
+.letter-card h2{ font-family:var(--font-display); font-style:italic; font-weight:600; font-size:clamp(1.8rem,4vw,2.6rem); color:var(--plum); margin-bottom:22px; }
+.letter-card p{ font-family:var(--font-display); font-size:clamp(1.05rem,2vw,1.3rem); line-height:1.9; color:var(--plum-soft); margin-bottom:14px; }
+.letter-close{
+  margin-top:18px; background:transparent; border:1px solid var(--rose-gold); color:var(--plum);
+  padding:10px 26px; border-radius:999px; font-size:.78rem; letter-spacing:.1em;
+}
+.letter-close:hover{ background:var(--rose-gold); color:#fff; }
+.mini-heart{ position:absolute; pointer-events:none; }
+
+/* ============================================================
+   9. FINAL SIGNATURE — "Forever & Always" seal
+   ============================================================ */
+.seal{
+  margin-top:22px; display:flex; align-items:center; gap:14px;
+  font-family:var(--font-display); font-style:italic; color:var(--rose-gold); font-size:1.05rem;
+}
+.seal .line{ flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--gold-line), transparent); }
+.made-with{ margin-top:6px; font-size:.7rem; letter-spacing:.14em; color:var(--plum-soft); text-transform:uppercase; }
+
+/* ============================================================
+   10. RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px){
+  html,body{ overflow-y:auto; overflow-x:hidden; height:auto; }
+  .slides-viewport{ height:auto; }
+  .slide{ position:relative; height:auto; min-height:100vh; padding:12vh 6vw 14vh; display:none; }
+  .slide.active{ display:flex; }
+  .slide-inner{ grid-template-columns:1fr; }
+  .slide.reverse .slide-inner{ direction:ltr; }
+  .gallery{ flex-direction:row; }
+  .frame:nth-child(2){ width:100%; align-self:auto; }
+  .frame img{ aspect-ratio:1/1.1; }
+  .nav-controls{ bottom:16px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOADING SCREEN ============ -->
+<div id="loader">
+  <div class="loader-heart">
+    <svg viewBox="0 0 32 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 28C16 28 1.5 19.3 1.5 9.9C1.5 4.9 5.4 1 10.2 1C13 1 15.2 2.4 16 4.6C16.8 2.4 19 1 21.8 1C26.6 1 30.5 4.9 30.5 9.9C30.5 19.3 16 28 16 28Z"
+        fill="url(#g)"/>
+      <defs><linearGradient id="g" x1="1.5" y1="1" x2="30.5" y2="28" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#cf9a86"/><stop offset="1" stop-color="#7a5468"/>
+      </linearGradient></defs>
+    </svg>
+  </div>
+  <div class="loader-text">Loading Memories<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+</div>
+
+<!-- ============ AMBIENT BACKGROUND ============ -->
+<div class="bg-scene">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="particle-layer" id="particleLayer"></div>
+
+<!-- ============ CUSTOM CURSOR ============ -->
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- ============ MUSIC PLAYER ============ -->
+<div class="music-player">
+  <button class="mp-toggle" id="mpToggle" aria-label="Play music">
+    <svg id="mpIconPlay" viewBox="0 0 16 16" fill="currentColor"><path d="M2 1.5v13l12-6.5-12-6.5z"/></svg>
+    <svg id="mpIconPause" viewBox="0 0 16 16" fill="currentColor" style="display:none"><path d="M3 2h3v12H3zM10 2h3v12h-3z"/></svg>
+  </button>
+  <div class="mp-progress" id="mpProgressTrack"><div class="mp-progress-fill" id="mpProgressFill"></div></div>
+  <span class="mp-label">our song</span>
+  <input class="mp-vol" id="mpVolume" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Volume">
+  <audio id="mpAudio" src="audio/placeholder-song.mp3" loop preload="none"></audio>
+</div>
+
+<!-- ============ SLIDES ============ -->
+<div class="slides-viewport">
+
+  <!-- SLIDE 1 — THE BEGINNING -->
+  <section class="slide active" data-index="0">
+    <div class="slide-inner">
+      <div class="text-card">
+        <div class="eyebrow">Chapter One</div>
+        <h1 class="slide-heading">Happy Girlfriends&nbsp;<span class="accent">Day</span> ❤</h1>
+        <div class="slide-copy">
+          <p>I don't think I say this enough, but I am the luckiest person I know — simply because you chose to walk through life beside me.</p>
+          <p>There's a version of me that existed before you, and honestly, I barely recognize him. You didn't just enter my life; you rearranged it, softened it, made it worth waking up for.</p>
+          <p>Every ordinary day somehow feels brighter with you in it — like the world got a little more color the moment you showed up in mine.</p>
+          <p>So today isn't really about a date on a calendar. It's about you. Always you.</p>
+        </div>
+      </div>
+      <div class="gallery">
+        <div class="frame" data-full="images/img1.jpg"><div class="glow"></div><img src="images/img1.jpg" alt="A candid moment together" loading="lazy"></div>
+        <div class="frame" data-full="images/img2.jpg"><div class="glow"></div><img src="images/img2.jpg" alt="An evening out together" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 — EVERYTHING I LOVE ABOUT YOU -->
+  <section class="slide reverse" data-index="1">
+    <div class="slide-inner">
+      <div class="gallery">
+        <div class="frame" data-full="images/img3.jpg"><div class="glow"></div><img src="images/img3.jpg" alt="A sweet moment over drinks" loading="lazy"></div>
+        <div class="frame" data-full="images/img4.jpg"><div class="glow"></div><img src="images/img4.jpg" alt="A candid outdoor photo" loading="lazy"></div>
+      </div>
+      <div class="text-card">
+        <div class="eyebrow">Chapter Two</div>
+        <h2 class="slide-heading">Everything I <span class="accent">Love</span> About You</h2>
+        <div class="slide-copy">
+          <p>It's your smile — the unguarded, real one — that somehow fixes a bad day before I've even explained why it was bad.</p>
+          <p>It's the way you notice things nobody else does, and the quiet kindness you hand out like it costs you nothing, even when it costs you everything.</p>
+          <p>You comfort me without trying, and you inspire me just by being unapologetically, wonderfully you.</p>
+          <p>You take ordinary moments — a car ride, a coffee run, a boring errand — and somehow make them the parts of my day I remember most.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 — FOREVER -->
+  <section class="slide" data-index="2">
+    <div class="slide-inner">
+      <div class="text-card">
+        <div class="eyebrow">Chapter Three</div>
+        <h2 class="slide-heading"><span class="accent">Forever</span> ❤</h2>
+        <div class="slide-copy">
+          <p>We've already built a small universe of memories together — inside jokes, late-night drives, photos we'll laugh at years from now.</p>
+          <p>And yet, I keep thinking about all the ones we haven't made yet. The trips, the ordinary Tuesdays, the whole unwritten story still ahead of us.</p>
+          <p>Whatever comes, I keep choosing you — not out of habit, but on purpose, again and again.</p>
+          <p>Here's to growing old together, and to celebrating more Girlfriends Days than I can count.</p>
+        </div>
+        <div class="seal"><span class="line"></span>Forever &amp; Always ❤<span class="line"></span></div>
+        <div class="made-with">Made with endless love</div>
+        <div class="secret-wrap">
+          <button class="secret-btn" id="secretBtn">✨ Secret Surprise</button>
+        </div>
+      </div>
+      <div class="gallery">
+        <div class="frame" data-full="images/img5.jpg"><div class="glow"></div><img src="images/img5.jpg" alt="Together in an elevator, laughing" loading="lazy"></div>
+        <div class="frame" data-full="images/img6.jpg"><div class="glow"></div><img src="images/img6.jpg" alt="A playful moment in the car" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ NAV CONTROLS ============ -->
+<div class="nav-controls">
+  <button class="nav-btn" id="prevBtn">← Previous</button>
+  <div class="dots" id="dots">
+    <div class="dot active" data-go="0"></div>
+    <div class="dot" data-go="1"></div>
+    <div class="dot" data-go="2"></div>
+  </div>
+  <button class="nav-btn" id="nextBtn">Next ➜</button>
+</div>
+
+<!-- ============ LIGHTBOX ============ -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose">✕</button>
+  <img id="lightboxImg" src="" alt="Enlarged memory">
+</div>
+
+<!-- ============ PASSWORD MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-card" id="modalCard">
+    <h3>A little secret</h3>
+    <p class="hint">Only she knows the words to unlock this ❤</p>
+    <input type="password" id="pwInput" placeholder="Enter the secret" autocomplete="off">
+    <div class="modal-error" id="pwError"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn-primary" id="modalSubmit">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LOVE LETTER REVEAL ============ -->
+<div class="letter-overlay" id="letterOverlay">
+  <div class="letter-card">
+    <h2>My Dearest ❤</h2>
+    <p>Thank you for existing.</p>
+    <p>Thank you for loving me — patiently, fully, on the days I made it easy and the days I didn't.</p>
+    <p>You are the greatest blessing in my life, and every single day with you feels a little bit magical.</p>
+    <p>I can't wait to spend many more Girlfriends Days by your side.</p>
+    <p style="margin-top:22px; font-style:italic;">I love you. Endlessly.</p>
+    <button class="letter-close" id="letterClose">Close this letter</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   INITIAL SETUP
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+
+  /* ---------- 1. LOADER ---------- */
+  const loader = document.getElementById('loader');
+  const minLoaderTime = 2200;
+  const startTime = Date.now();
+  window.addEventListener('load', revealSite);
+  // fallback in case 'load' already fired or is slow
+  setTimeout(revealSite, 3500);
+  let revealed = false;
+  function revealSite(){
+    if (revealed) return;
+    const elapsed = Date.now() - startTime;
+    const wait = Math.max(0, minLoaderTime - elapsed);
+    setTimeout(() => {
+      revealed = true;
+      loader.classList.add('done');
+    }, wait);
+  }
+
+  /* ---------- 2. CUSTOM CURSOR ---------- */
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = -100, mouseY = -100, ringX = -100, ringY = -100;
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    dot.style.left = mouseX + 'px'; dot.style.top = mouseY + 'px';
+  });
+  function animateRing(){
+    ringX += (mouseX - ringX) * 0.18;
+    ringY += (mouseY - ringY) * 0.18;
+    ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+  document.querySelectorAll('button, .frame, input, .dot').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
+  });
+  // occasional tiny heart burst on click
+  window.addEventListener('click', (e) => spawnClickHeart(e.clientX, e.clientY));
+  function spawnClickHeart(x, y){
+    const h = document.createElement('div');
+    h.textContent = '❤';
+    h.style.cssText = `position:fixed; left:${x}px; top:${y}px; font-size:14px; color:#cf9a86;
+      pointer-events:none; z-index:9998; transform:translate(-50%,-50%);
+      animation: clickHeart 900ms ease-out forwards;`;
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 950);
+  }
+  const styleTag = document.createElement('style');
+  styleTag.textContent = `@keyframes clickHeart{
+    0%{ transform:translate(-50%,-50%) scale(.4); opacity:1; }
+    100%{ transform:translate(-50%,-160%) scale(1.1); opacity:0; }
+  }`;
+  document.head.appendChild(styleTag);
+
+  /* ---------- 3. AMBIENT PARTICLES (hearts + sparkles) ---------- */
+  const particleLayer = document.getElementById('particleLayer');
+  const symbols = ['❤','✦','✧','❥'];
+  const totalParticles = window.innerWidth < 720 ? 14 : 26;
+  for (let i = 0; i < totalParticles; i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+    const size = 10 + Math.random()*16;
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.fontSize = size + 'px';
+    p.style.setProperty('--drift', (Math.random()*80 - 40) + 'px');
+    p.style.animationDuration = (12 + Math.random()*10) + 's';
+    p.style.animationDelay = (Math.random()*14) + 's';
+    particleLayer.appendChild(p);
+  }
+
+  /* ---------- 4. SLIDE NAVIGATION ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  let current = 0;
+
+  function goTo(index){
+    if (index === current || index < 0 || index >= slides.length) return;
+    const dir = index > current ? 'left' : 'right';
+    slides[current].classList.remove('active');
+    slides[current].classList.add(dir === 'left' ? 'exit-left' : 'exit-right');
+    setTimeout(() => slides[current].classList.remove('exit-left','exit-right'), 1100);
+
+    current = index;
+    slides[current].classList.add('active');
+
+    dots.forEach((d,i) => d.classList.toggle('active', i === current));
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    nextBtn.textContent = current === slides.length - 1 ? 'Forever ❤' : 'Next ➜';
+  }
+
+  prevBtn.addEventListener('click', (e) => { ripple(e); goTo(current - 1); });
+  nextBtn.addEventListener('click', (e) => { ripple(e); if(current < slides.length-1) goTo(current + 1); });
+  dots.forEach(d => d.addEventListener('click', () => goTo(parseInt(d.dataset.go))));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') goTo(current + 1);
+    if (e.key === 'ArrowLeft') goTo(current - 1);
+  });
+
+  function ripple(e){
+    const btn = e.currentTarget;
+    const r = document.createElement('span');
+    r.className = 'ripple';
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (e.clientX - rect.left - size/2) + 'px';
+    r.style.top = (e.clientY - rect.top - size/2) + 'px';
+    btn.appendChild(r);
+    setTimeout(() => r.remove(), 650);
+  }
+
+  prevBtn.disabled = true;
+
+  /* ---------- 5. LIGHTBOX ---------- */
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  document.querySelectorAll('.frame').forEach(frame => {
+    frame.addEventListener('click', () => {
+      lightboxImg.src = frame.dataset.full;
+      lightbox.classList.add('open');
+    });
+  });
+  document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+  function closeLightbox(){ lightbox.classList.remove('open'); }
+
+  /* ---------- 6. MUSIC PLAYER ---------- */
+  const audio = document.getElementById('mpAudio');
+  const mpToggle = document.getElementById('mpToggle');
+  const iconPlay = document.getElementById('mpIconPlay');
+  const iconPause = document.getElementById('mpIconPause');
+  const progressFill = document.getElementById('mpProgressFill');
+  const progressTrack = document.getElementById('mpProgressTrack');
+  const volume = document.getElementById('mpVolume');
+  audio.volume = 0.5;
+
+  mpToggle.addEventListener('click', () => {
+    if (audio.paused){
+      audio.play().catch(() => {/* no audio source yet — fails silently */});
+      iconPlay.style.display = 'none'; iconPause.style.display = 'block';
+    } else {
+      audio.pause();
+      iconPlay.style.display = 'block'; iconPause.style.display = 'none';
+    }
+  });
+  audio.addEventListener('timeupdate', () => {
+    if (audio.duration){
+      progressFill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+    }
+  });
+  progressTrack.addEventListener('click', (e) => {
+    const rect = progressTrack.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    if (audio.duration) audio.currentTime = pct * audio.duration;
+  });
+  volume.addEventListener('input', () => { audio.volume = volume.value; });
+
+  /* ---------- 7. SECRET PASSWORD + LOVE LETTER ---------- */
+  const SECRET = 'huraemoiz';
+  const secretBtn = document.getElementById('secretBtn');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalCard = document.getElementById('modalCard');
+  const pwInput = document.getElementById('pwInput');
+  const pwError = document.getElementById('pwError');
+  const modalSubmit = document.getElementById('modalSubmit');
+  const modalCancel = document.getElementById('modalCancel');
+  const letterOverlay = document.getElementById('letterOverlay');
+  const letterClose = document.getElementById('letterClose');
+
+  secretBtn.addEventListener('click', () => {
+    modalOverlay.classList.add('open');
+    pwInput.value = ''; pwError.textContent = '';
+    setTimeout(() => pwInput.focus(), 300);
+  });
+  modalCancel.addEventListener('click', () => modalOverlay.classList.remove('open'));
+  modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) modalOverlay.classList.remove('open'); });
+
+  function checkPassword(){
+    if (pwInput.value.trim().toLowerCase() === SECRET){
+      modalOverlay.classList.remove('open');
+      openLetter();
+    } else {
+      pwError.textContent = "That's not the secret ❤";
+      modalCard.classList.remove('shake'); void modalCard.offsetWidth;
+      modalCard.classList.add('shake');
+    }
+  }
+  modalSubmit.addEventListener('click', checkPassword);
+  pwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkPassword(); });
+
+  function openLetter(){
+    letterOverlay.classList.add('open');
+    burstHearts();
+  }
+  letterClose.addEventListener('click', () => letterOverlay.classList.remove('open'));
+
+  function burstHearts(){
+    for (let i = 0; i < 22; i++){
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.textContent = '❤';
+        h.className = 'mini-heart';
+        h.style.cssText = `left:${Math.random()*100}vw; bottom:-5vh; font-size:${10+Math.random()*18}px;
+          color:#cf9a86; position:fixed; z-index:410; opacity:.9;
+          animation: floatUp ${5+Math.random()*4}s ease-in forwards;`;
+        h.style.setProperty('--drift', (Math.random()*60-30)+'px');
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 9000);
+      }, i * 90);
+    }
+  }
+
+});
+</script>
+</body>
+</html>
