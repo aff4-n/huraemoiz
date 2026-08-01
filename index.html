@@ -436,14 +436,50 @@ img{ -webkit-user-drag:none; user-select:none; }
 @media (max-width: 900px){
   html,body{ overflow-y:auto; overflow-x:hidden; height:auto; }
   .slides-viewport{ height:auto; }
-  .slide{ position:relative; height:auto; min-height:100vh; padding:12vh 6vw 14vh; display:none; }
+  .slide{
+    position:relative; height:auto; min-height:100vh;
+    padding:11vh 6vw calc(14vh + env(safe-area-inset-bottom)); display:none;
+  }
   .slide.active{ display:flex; }
-  .slide-inner{ grid-template-columns:1fr; }
+  .slide-inner{ grid-template-columns:1fr; gap:22px; max-height:none; }
   .slide.reverse .slide-inner{ direction:ltr; }
-  .gallery{ flex-direction:row; }
+  .gallery{ flex-direction:row; gap:14px; }
   .frame:nth-child(2){ width:100%; align-self:auto; }
-  .frame img{ aspect-ratio:1/1.1; }
-  .nav-controls{ bottom:16px; }
+  .frame{ animation:none; } /* gentle float feels jittery on small touch screens */
+  .frame img{ aspect-ratio:3/4; }
+  .text-card{ max-height:none; overflow-y:visible; }
+
+  .nav-controls{ bottom:calc(14px + env(safe-area-inset-bottom)); gap:14px; }
+  .nav-btn{ padding:12px 18px; font-size:.72rem; }
+
+  .music-player{ top:calc(16px + env(safe-area-inset-top)); right:16px; }
+
+  .loader-text{ font-size:1.1rem; padding:0 20px; text-align:center; }
+}
+
+/* small phones */
+@media (max-width: 560px){
+  .eyebrow{ font-size:.62rem; letter-spacing:.24em; }
+  .slide-heading{ font-size:clamp(1.6rem, 8vw, 2.2rem); }
+  .slide-copy p{ font-size:.88rem; line-height:1.75; }
+  .text-card{ padding:22px 20px; border-radius:22px; }
+
+  .gallery{ flex-direction:column; gap:14px; }
+  .frame img{ aspect-ratio:4/3; }
+
+  .nav-controls{ gap:10px; }
+  .nav-btn{ padding:11px 14px; font-size:.68rem; }
+  .dots{ gap:7px; }
+  .dot{ width:7px; height:7px; }
+  .dot.active{ width:20px; }
+
+  .secret-btn{ width:100%; justify-content:center; }
+  .seal{ font-size:.9rem; }
+
+  .modal-card{ width:min(92vw,340px); padding:28px 22px; }
+  .letter-card{ padding:24px 20px; max-height:80vh; }
+  .letter-card h2{ font-size:1.6rem; }
+  .letter-card p{ font-size:1rem; }
 }
 
 @media (prefers-reduced-motion: reduce){
